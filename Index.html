@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game by NIAZI-MD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Orbitron', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .bg-animation span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 255, 136, 0.2);
+            animation: move 25s linear infinite;
+            bottom: -150px;
+        }
+        
+        .bg-animation span:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .bg-animation span:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .bg-animation span:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .bg-animation span:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .bg-animation span:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .bg-animation span:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .bg-animation span:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+        .bg-animation span:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+        .bg-animation span:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
+        .bg-animation span:nth-child(10) { left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
+        
+        @keyframes move {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+        }
+        
+        .game-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .owner-badge {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            color: #000;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: 3px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+            animation: glow 2s ease-in-out infinite alternate;
+            white-space: nowrap;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(0, 255, 136, 0.6); }
+            to { box-shadow: 0 0 40px rgba(0, 255, 136, 1), 0 0 60px rgba(0, 255, 136, 0.5); }
+        }
+        
+        .game-container {
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.3);
+            border: 3px solid #00ff88;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff88, #00cc6a, #00ff88);
+            z-index: -1;
+            border-radius: 20px;
+            animation: borderRotate 3s linear infinite;
+        }
+        
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 204, 106, 0.1));
+            border-radius: 15px;
+            border: 2px solid #00ff88;
+            position: relative;
+        }
+        
+        .owner-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            color: rgba(0, 255, 136, 0.3);
+            letter-spacing: 2px;
+            pointer-events: none;
+        }
+        
+        .score-box {
+            color: #00ff88;
+            font-size: 16px;
+            font-weight: 700;
+            text-shadow: 0 0 10px #00ff88;
+            z-index: 1;
+        }
+        
+        .score-value {
+            color: #fff;
+            font-size: 20px;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .high-score {
+            color: #ffd700;
+            font-size: 14px;
+            font-weight: 700;
+            text-shadow: 0 0 10px #ffd700;
+            text-align: right;
+            z-index: 1;
+        }
+        
+        canvas {
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+            box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.2);
+            image-rendering: pixelated;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 11px;
+            line-height: 2;
+        }
+        
+        .controls p {
+            margin: 5px 0;
+            color: #00ff88;
+            letter-spacing: 1px;
+        }
+        
+        .owner-footer {
+            margin-top: 15px;
+            text-align: center;
+            color: #00ff88;
+            font-size: 12px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #00ff88;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal-content::before {
+            content: 'NIAZI-MD';
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: #00ff88;
+            color: #000;
+            padding: 5px 40px;
+            font-size: 10px;
+            font-weight: 900;
+            transform: rotate(45deg);
+            letter-spacing: 2px;
+        }
+        
+        .modal h2 {
+            color: #00ff88;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #00ff88;
+            letter-spacing: 3px;
+        }
+        
+        .modal.game-over h2 {
+            color: #ff0066;
+            text-shadow: 0 0 20px #ff0066;
+        }
+        
+        .modal p {
+            color: #fff;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .final-score {
+            font-size: 36px;
+            color: #ffd700;
+            font-weight: 900;
+            text-shadow: 0 0 20px #ffd700;
+            margin: 20px 0;
+        }
+        
+        .new-record {
+            color: #00ff88;
+            font-size: 16px;
+            font-weight: 700;
+            animation: pulse 1s infinite;
+            display: none;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        button {
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            border-radius: 30px;
+            margin-top: 20px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.6);
+        }
+        
+        .game-over button {
+            background: linear-gradient(45deg, #ff0066, #cc0052);
+            color: #fff;
+        }
+        
+        .game-over button:hover {
+            box-shadow: 0 10px 30px rgba(255, 0, 102, 0.6);
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .mobile-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .mobile-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            color: #00ff88;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        .mobile-btn:active {
+            background: #00ff88;
+            color: #000;
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        }
+        
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            .owner-badge {
+                font-size: 14px;
+                padding: 8px 20px;
+                top: -50px;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 350px;
+                height: auto;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .controls {
+                display: none;
+            }
+            
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+        
+        .loading-text {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 8px;
+            color: rgba(0, 255, 136, 0.5);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    
+    <div class="game-wrapper">
+        <div class="owner-badge">👑 NIAZI-MD 👑</div>
+        
+        <div class="game-container">
+            <div class="game-header">
+                <div class="owner-watermark">NIAZI-MD PRODUCTION</div>
+                <div class="score-box">
+                    SCORE
+                    <span class="score-value" id="score">0</span>
+                </div>
+                <div class="high-score">
+                    HIGH SCORE<br>
+                    <span id="highScore">0</span>
+                </div>
+            </div>
+            
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            
+            <div class="controls">
+                <p>⬆️ ⬇️ ⬅️ ➡️ OR WASD TO MOVE</p>
+                <p>SPACE TO PAUSE | ENTER TO RESTART</p>
+                <p style="font-size: 9px; margin-top: 10px; color: #666;">DEVELOPED BY NIAZI-MD</p>
+            </div>
+            
+            <div class="mobile-controls">
+                <div class="mobile-row">
+                    <div class="mobile-btn" data-dir="up">⬆️</div>
+                </div>
+                <div class="mobile-row">
+                    <div class="mobile-btn" data-dir="left">⬅️</div>
+                    <div class="mobile-btn" data-dir="down">⬇️</div>
+                    <div class="mobile-btn" data-dir="right">➡️</div>
+                </div>
+            </div>
+            
+            <div class="owner-footer">© 2024 NIAZI-MD | ALL RIGHTS RESERVED</div>
+            <div class="loading-text">POWERED BY NIAZI-MD</div>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="modal" id="startScreen" style="display: flex;">
+        <div class="modal-content">
+            <h2>🐍 SNAKE GAME 🐍</h2>
+            <p style="color: #00ff88; font-size: 18px; margin-bottom: 10px;">BY NIAZI-MD</p>
+            <p>Eat the food, grow longer, and avoid hitting walls or yourself!</p>
+            <p style="font-size: 12px; color: #888; margin-top: 20px;">
+                Use Arrow Keys or WASD to control<br>
+                Space to Pause | Enter to Restart
+            </p>
+            <button onclick="startGame()">START GAME</button>
+        </div>
+    </div>
+    
+    <!-- Game Over Screen -->
+    <div class="modal game-over" id="gameOverScreen">
+        <div class="modal-content">
+            <h2>💀 GAME OVER 💀</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <div class="new-record" id="newRecord">🏆 NEW RECORD! 🏆</div>
+            <p>Great effort! Want to try again?</p>
+            <button onclick="restartGame()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const CONFIG = {
+            GRID_SIZE: 20,
+            CANVAS_SIZE: 400,
+            INITIAL_SPEED: 100,
+            MIN_SPEED: 50,
+            SPEED_DECREMENT: 2,
+            POINTS_PER_FOOD: 10,
+            OWNER_NAME: 'NIAZI-MD'
+        };
+        
+        // Canvas Setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tileCount = CONFIG.CANVAS_SIZE / CONFIG.GRID_SIZE;
+        
+        // Game State
+        let snake = [];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = localStorage.getItem(`snakeHighScore_${CONFIG.OWNER_NAME}`) || 0;
+        let gameLoop = null;
+        let gameSpeed = CONFIG.INITIAL_SPEED;
+        let isPaused = false;
+        let isGameRunning = false;
+        let particles = [];
+        
+        // DOM Elements
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const finalScoreElement = document.getElementById('finalScore');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const startScreen = document.getElementById('startScreen');
+        const newRecordElement = document.getElementById('newRecord');
+        
+        // Initialize
+        highScoreElement.textContent = highScore;
+        
+        // Initialize Snake
+        function initSnake() {
+            const startX = Math.floor(tileCount / 2);
+            const startY = Math.floor(tileCount / 2);
+            
+            snake = [
+                {x: startX, y: startY},
+                {x: startX - 1, y: startY},
+                {x: startX - 2, y: startY}
+            ];
+            dx = CONFIG.GRID_SIZE;
+            dy = 0;
+            score = 0;
+            gameSpeed = CONFIG.INITIAL_SPEED;
+            scoreElement.textContent = score;
+            particles = [];
+        }
+        
+        // Generate Food
+        function generateFood() {
+            let validPosition = false;
+            while (!validPosition) {
+                food = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+                
+                validPosition = true;
+                for (let segment of snake) {
+                    if (segment.x === food.x && segment.y === food.y) {
+                        validPosition = false;
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Particle System
+        function createParticles(x, y, color = '#ffd700') {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    life: 1,
+                    color: color,
+                    size: Math.random() * 4 + 2
+                });
+            }
+        }
+        
+        function updateParticles() {
+            particles = particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2; // Gravity
+                p.life -= 0.02;
+                
+                if (p.life > 0) {
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    return true;
+                }
+                return false;
+            });
+        }
+        
+        // Drawing Functions
+        function drawRoundedRect(x, y, width, height, radius, color) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+        
+        function draw() {
+            // Clear canvas with trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * CONFIG.GRID_SIZE, 0);
+                ctx.lineTo(i * CONFIG.GRID_SIZE, canvas.height);
+                ctx.stroke();
+             
